@@ -1,0 +1,44 @@
+version: '3.8'
+
+services:
+  # Application
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: flo-ai-app
+    ports:
+      - '3000:3000'
+    environment:
+      - NODE_ENV=production
+      - PORT=3000
+    env_file:
+      - .env
+    depends_on:
+      - mongodb
+    networks:
+      - flo-ai-network
+    restart: unless-stopped
+
+  # MongoDB (for local development/testing)
+  mongodb:
+    image: mongo:7
+    container_name: flo-ai-mongodb
+    ports:
+      - '27017:27017'
+    environment:
+      - MONGO_INITDB_ROOT_USERNAME=admin
+      - MONGO_INITDB_ROOT_PASSWORD=password123
+      - MONGO_INITDB_DATABASE=flo-ai
+    volumes:
+      - mongodb-data:/data/db
+    networks:
+      - flo-ai-network
+    restart: unless-stopped
+
+networks:
+  flo-ai-network:
+    driver: bridge
+
+volumes:
+  mongodb-data:
